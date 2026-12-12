@@ -5,6 +5,8 @@ import p2 from "@/assets/her-photo-2.png.asset.json";
 import p3 from "@/assets/her-photo-3.png.asset.json";
 import p4 from "@/assets/her-photo-4.png.asset.json";
 import p5 from "@/assets/her-photo-5.png.asset.json";
+import p6 from "@/assets/her-photo-6.png.asset.json";
+import p7 from "@/assets/her-photo-7.png.asset.json";
 
 const NAME = "My Love";
 
@@ -28,6 +30,8 @@ const polaroids = [
   { src: p3.url, cap: "queen energy", rot: "-3deg" },
   { src: p4.url, cap: "how are you real?", rot: "5deg" },
   { src: p5.url, cap: "forever this", rot: "-4deg" },
+  { src: p6.url, cap: "illegal levels of cute", rot: "3deg" },
+  { src: p7.url, cap: "certified heartbreaker", rot: "-5deg" },
 ];
 
 const reasons = [
@@ -75,29 +79,137 @@ function Confetti({ go }: { go: number }) {
   );
 }
 
+const loadingLines = [
+  "Detecting birthday girl… 👀",
+  "Scanning cuteness levels… ERROR: too high 🚨",
+  "Bribing the cake with more chocolate… 🍫",
+  "Hiding embarrassing photos (just kidding, they're coming) 😈",
+  "Asking the moon for permission… 🌙",
+  "Almost there… don't you dare close this tab 😤",
+];
+
+const noTexts = ["No", "are you sure?", "think again 🤨", "wrong button", "nope, try again", "I'm telling mom", "just press YES 😭"];
+
+function Intro({ onDone }: { onDone: () => void }) {
+  const [stage, setStage] = useState<"load" | "quiz" | "count" | "gift">("load");
+  const [pct, setPct] = useState(0);
+  const [noPos, setNoPos] = useState({ x: 0, y: 0 });
+  const [noCount, setNoCount] = useState(0);
+  const [n, setN] = useState(3);
+
+  useEffect(() => {
+    if (stage !== "load") return;
+    const t = setInterval(() => setPct((v) => {
+      if (v >= 99) { clearInterval(t); setTimeout(() => setStage("quiz"), 1400); return 99; }
+      return v + 1;
+    }), 70);
+    return () => clearInterval(t);
+  }, [stage]);
+
+  useEffect(() => {
+    if (stage !== "count") return;
+    if (n === 0) { setStage("gift"); return; }
+    const t = setTimeout(() => setN(n - 1), 900);
+    return () => clearTimeout(t);
+  }, [stage, n]);
+
+  const runAway = () => {
+    setNoCount((c) => c + 1);
+    setNoPos({ x: (Math.random() - 0.5) * 500, y: (Math.random() - 0.5) * 300 });
+  };
+
+  return (
+    <main className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-center">
+      <Petals />
+      {stage === "load" && (
+        <div className="relative z-10 w-full max-w-md fade-up">
+          <p className="font-script text-4xl text-primary">loading your birthday…</p>
+          <div className="mt-8 h-3 overflow-hidden rounded-full bg-card">
+            <div className="h-full rounded-full bg-primary transition-all" style={{ width: `${pct}%` }} />
+          </div>
+          <p className="mt-3 font-display text-3xl">{pct}%</p>
+          <p className="mt-4 h-6 text-muted-foreground">{pct >= 99 ? "stuck at 99%… classic 🙄 hold on…" : loadingLines[Math.floor(pct / 17)]}</p>
+        </div>
+      )}
+      {stage === "quiz" && (
+        <div className="relative z-10 fade-up">
+          <p className="text-xs tracking-[0.5em] text-muted-foreground uppercase">security check 🔒</p>
+          <h1 className="mt-4 font-display text-4xl md:text-6xl">Are you the <em className="text-primary">prettiest girl</em> alive?</h1>
+          <p className="mt-3 text-muted-foreground">only she is allowed past this point.</p>
+          <div className="relative mt-12 flex items-center justify-center gap-6">
+            <button onClick={() => setStage("count")}
+              className="rounded-full bg-primary px-10 py-4 text-primary-foreground shadow-glow transition"
+              style={{ transform: `scale(${1 + noCount * 0.15})` }}>Yes, obviously 💅</button>
+            <button onMouseEnter={runAway} onClick={runAway}
+              className="rounded-full border border-primary/40 px-8 py-4 transition-transform duration-300"
+              style={{ transform: `translate(${noPos.x}px, ${noPos.y}px)` }}>{noTexts[Math.min(noCount, noTexts.length - 1)]}</button>
+          </div>
+        </div>
+      )}
+      {stage === "count" && (
+        <div className="relative z-10">
+          <p className="text-muted-foreground">access granted ✅ brace yourself…</p>
+          <p key={n} className="countdown font-display text-[10rem] leading-none text-primary">{n}</p>
+        </div>
+      )}
+      {stage === "gift" && (
+        <div className="relative z-10">
+          <p className="font-script text-3xl text-primary fade-up">psst…</p>
+          <h1 className="mt-2 font-display text-5xl italic md:text-7xl fade-up">someone made you something</h1>
+          <button onClick={onDone} className="gift relative mt-14 text-8xl" aria-label="Open your gift">
+            🎁
+            <span className="absolute -bottom-10 left-1/2 w-max -translate-x-1/2 font-body text-sm tracking-[0.3em] text-muted-foreground uppercase">tap to open</span>
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
+
+const warnings = [
+  ["⚠️", "May cause sudden smiling in public"],
+  ["🚨", "Cuteness exceeds legal limits in 47 countries"],
+  ["🍰", "Will steal the last bite of cake. Every. Time."],
+  ["😤", "Mood can switch faster than WiFi drops"],
+  ["💘", "Side effect: baby boy permanently obsessed"],
+  ["🐼", "Sleeps like a panda, eats like a pro"],
+];
+
+function Mystery() {
+  const [shown, setShown] = useState<number[]>([]);
+  const items = [
+    { src: p6.url, hint: "tap if you dare 👀", reveal: "caught being too pretty 📸" },
+    { src: p7.url, hint: "top secret file 🔒", reveal: "evidence of a heart thief 🕵️‍♀️" },
+  ];
+  return (
+    <div className="mx-auto mt-14 flex max-w-3xl flex-wrap justify-center gap-10">
+      {items.map((it, i) => {
+        const on = shown.includes(i);
+        return (
+          <button key={it.src} onClick={() => setShown((x) => [...x, i])} className="group w-64 text-center" aria-label={on ? it.reveal : it.hint}>
+            <div className="relative aspect-[3/4] overflow-hidden rounded-3xl border-4 border-card shadow-glow">
+              <img src={it.src} alt="" loading="lazy" className={`h-full w-full object-cover transition-all duration-1000 ${on ? "" : "scale-110 blur-xl"}`} />
+              {!on && <span className="absolute inset-0 grid place-items-center font-display text-7xl text-primary-foreground">?</span>}
+            </div>
+            <p className="mt-4 font-script text-2xl text-wine">{on ? it.reveal : it.hint}</p>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function Index() {
   const [opened, setOpened] = useState(false);
   const [letterOpen, setLetterOpen] = useState(false);
+  const [taps, setTaps] = useState(0);
   const [lit, setLit] = useState(true);
   const [boom, setBoom] = useState(0);
   const [flipped, setFlipped] = useState<number[]>([]);
 
   const celebrate = () => setBoom((b) => b + 1);
 
-  if (!opened) {
-    return (
-      <main className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-center">
-        <Petals />
-        <p className="font-script text-3xl text-primary fade-up">psst…</p>
-        <h1 className="mt-2 font-display text-5xl italic text-foreground md:text-7xl fade-up">someone made you something</h1>
-        <button onClick={() => { setOpened(true); celebrate(); }}
-          className="gift group relative mt-14 text-8xl transition-transform hover:scale-110" aria-label="Open your gift">
-          🎁
-          <span className="absolute -bottom-10 left-1/2 w-max -translate-x-1/2 font-body text-sm tracking-[0.3em] text-muted-foreground uppercase">tap to open</span>
-        </button>
-      </main>
-    );
-  }
+  if (!opened) return <Intro onDone={() => { setOpened(true); celebrate(); }} />;
 
   return (
     <main className="grain relative overflow-hidden bg-background font-body text-foreground">
@@ -152,6 +264,29 @@ function Index() {
         </div>
       </section>
 
+      {/* Mystery */}
+      <section className="relative z-10 px-6 py-24">
+        <p className="text-center text-xs tracking-[0.5em] text-muted-foreground uppercase">classified 🔒</p>
+        <h2 className="mt-3 text-center font-display text-5xl md:text-6xl">two <em className="text-primary">secret</em> files</h2>
+        <p className="mt-4 text-center text-muted-foreground">they're blurred for your own safety. proceed with caution.</p>
+        <Mystery />
+      </section>
+
+      {/* Warning label */}
+      <section className="relative z-10 px-6 py-24">
+        <div className="mx-auto max-w-3xl -rotate-1 rounded-3xl border-4 border-dashed border-wine bg-card p-8 md:p-12">
+          <p className="font-display text-4xl text-wine md:text-5xl">⚠️ Official Warning Label</p>
+          <p className="mt-2 text-muted-foreground">Product: one (1) birthday girl. Handle with love.</p>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+            {warnings.map(([e, t]) => (
+              <li key={t} className="wobble flex items-start gap-3 rounded-2xl bg-background p-4">
+                <span className="text-2xl">{e}</span><span>{t}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
       {/* Reasons */}
       <section className="relative z-10 bg-card/50 px-6 py-28 md:px-16">
         <p className="text-center text-xs tracking-[0.5em] text-muted-foreground uppercase">chapter two</p>
@@ -183,11 +318,14 @@ function Index() {
         <p className="text-center text-xs tracking-[0.5em] text-muted-foreground uppercase">chapter three</p>
         <h2 className="mt-3 text-center font-display text-5xl md:text-6xl">a letter, <em className="text-primary">just for you</em></h2>
         {!letterOpen ? (
-          <button onClick={() => setLetterOpen(true)} className="envelope mx-auto mt-16 block" aria-label="Open the letter">
+          <>
+          <button onClick={() => { if (taps >= 2) setLetterOpen(true); else setTaps(taps + 1); }} key={taps} className="envelope shake mx-auto mt-16 block" aria-label="Open the letter">
             <div className="env-flap" />
             <span className="env-seal">♡</span>
             <span className="absolute bottom-6 left-1/2 -translate-x-1/2 font-script text-2xl text-wine">for {NAME}</span>
           </button>
+          <p className="mt-6 text-center text-muted-foreground">{["it's sealed tight… tap it 💌", "hmm, it's resisting. again! 😤", "one more… it's almost open 👀"][taps]}</p>
+          </>
         ) : (
           <article className="paper fade-up mx-auto mt-16 max-w-2xl rounded-sm px-8 py-14 md:px-16">
             <p className="font-script text-4xl text-wine">Dear {NAME},</p>
@@ -199,7 +337,7 @@ function Index() {
               <p>Thank you for being you. Thank you for letting me be a part of your story. Here's to another year of your chaos, your kindness, your beautiful face and your even more beautiful heart.</p>
               <p>Make a big wish today. And if you ever wonder whether it'll come true — just know you already made one of mine come true.</p>
             </div>
-            <p className="mt-12 text-right font-script text-3xl text-wine">forever yours,<br />Umang ♡</p>
+            <p className="mt-12 text-right font-script text-3xl text-wine">forever yours,<br />your baby boy ♡</p>
           </article>
         )}
       </section>
