@@ -1,14 +1,20 @@
-# Welcome to your Lovable project
+# prakriti birthday
+
+make a beautiful birth wish web site for her  and also make so aesthitic and  make more intresting and also write a letter for her in this website and use so much of creavity
+
+(Use the 5 attached photos of her in the website.)
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://unwrap-her-birthday-wonder.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/1b177728-2c8b-4cee-8b35-9302bb95263a).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +26,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
