@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Birthday experience
+- Keep the birthday validation and balloon completion rules in `src/lib/birthday.ts`, tested in `src/test/birthday.test.ts`, so the gate and reveals share one source of truth.
+- Keep the balloon, bouquet, ending, and sharing presentation in `src/components/birthday-surprises.tsx`; the index route coordinates the sequence while preserving the photo gallery and letter.
+- The birthday entry is a playful puzzle, not private-content authentication; do not treat it as a security boundary.
+- QR invitations encode the published URL, never the preview origin, and are pre-generated static downloads so visitors can share them without a QR service.

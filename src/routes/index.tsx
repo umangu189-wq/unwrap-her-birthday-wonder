@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
+import teddy from "@/assets/birthday-teddy.png.asset.json";
+import { isBirthday } from "@/lib/birthday";
+import { BirthdayBalloons, BirthdayBouquet, BirthdayEnding, BirthdayShare } from "@/components/birthday-surprises";
 import p1 from "@/assets/her-photo-1.png.asset.json";
 import p2 from "@/assets/her-photo-2.png.asset.json";
 import p3 from "@/assets/her-photo-3.png.asset.json";
@@ -8,7 +11,7 @@ import p5 from "@/assets/her-photo-5.png.asset.json";
 import p6 from "@/assets/her-photo-6.png.asset.json";
 import p7 from "@/assets/her-photo-7.png.asset.json";
 
-const NAME = "My Love";
+const NAME = "Prakriti baby";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -19,6 +22,7 @@ export const Route = createFileRoute("/")({
       { property: "og:description", content: "A little world made just for you, on your birthday." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { property: "og:image", content: "https://unwrap-her-birthday-wonder.lovable.app/downloads/prakriti-birthday-qr-card.png" },
     ],
   }),
   component: Index,
@@ -91,7 +95,12 @@ const loadingLines = [
 const noTexts = ["No", "are you sure?", "think again 🤨", "wrong button", "nope, try again", "I'm telling mom", "just press YES 😭"];
 
 function Intro({ onDone }: { onDone: () => void }) {
-  const [stage, setStage] = useState<"load" | "quiz" | "count" | "gift">("load");
+  const [stage, setStage] = useState<"date" | "load" | "quiz" | "count" | "gift">("date");
+  const [month, setMonth] = useState("");
+  const [day, setDay] = useState("");
+  const [dateError, setDateError] = useState("");
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
   const [pct, setPct] = useState(0);
   const [noPos, setNoPos] = useState({ x: 0, y: 0 });
   const [noCount, setNoCount] = useState(0);
@@ -121,6 +130,24 @@ function Intro({ onDone }: { onDone: () => void }) {
   return (
     <main className="grain relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-background px-6 text-center">
       <Petals />
+      {stage === "date" && (
+        <div className="relative z-10 w-full max-w-lg fade-up">
+          <p className="text-xs tracking-[0.4em] text-muted-foreground uppercase">a secret little world, just for you</p>
+          <img src={teddy.url} width={1024} height={1024} fetchPriority="high" alt="Your birthday teddy waiting with cake and roses" className="mx-auto mt-6 w-48 rounded-full shadow-glow sm:w-56" />
+          <p className="mt-6 font-script text-4xl text-primary">psst… birthday girl</p>
+          <h1 className="mt-3 font-display text-5xl md:text-6xl">Only <em className="text-primary">you</em> have the key.</h1>
+          <p className="mt-4 text-muted-foreground">Enter your birthday to unlock something made with a whole lot of love. No year needed ♡</p>
+          <form className="mt-8" onSubmit={(e) => { e.preventDefault(); if (isBirthday(month, day)) { setDateError(""); setStage("load"); } else setDateError("Hmm… the teddy says that's not your birthday 🤭 Try again, baby."); }}>
+            <div className="grid grid-cols-2 gap-4 text-left">
+              <label className="text-sm text-wine">Birthday month<select required value={month} onChange={(e) => setMonth(e.target.value)} className="mt-2 w-full rounded-2xl border border-primary/30 bg-background p-4 text-foreground"><option value="">Choose month</option>{["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"].map((m, i) => <option key={m} value={String(i + 1)}>{m}</option>)}</select></label>
+              <label className="text-sm text-wine">Birthday day<select required value={day} onChange={(e) => setDay(e.target.value)} className="mt-2 w-full rounded-2xl border border-primary/30 bg-background p-4 text-foreground"><option value="">Choose day</option>{Array.from({ length: 31 }, (_, i) => <option key={i} value={String(i + 1)}>{i + 1}</option>)}</select></label>
+            </div>
+            <p className="mt-4 min-h-10 text-sm text-wine" role="alert">{dateError}</p>
+            <button disabled={!ready} className="rounded-full bg-primary px-10 py-4 text-primary-foreground shadow-glow">Unlock my surprise ♡</button>
+          </form>
+          <p className="mt-8 text-xs tracking-widest text-muted-foreground">FROM YOUR BABY BOY · WITH LOVE</p>
+        </div>
+      )}
       {stage === "load" && (
         <div className="relative z-10 w-full max-w-md fade-up">
           <p className="font-script text-4xl text-primary">loading your birthday…</p>
@@ -205,6 +232,9 @@ function Index() {
   const [taps, setTaps] = useState(0);
   const [lit, setLit] = useState(true);
   const [boom, setBoom] = useState(0);
+  const [balloonsDone, setBalloonsDone] = useState(false);
+  const [bouquetAccepted, setBouquetAccepted] = useState(false);
+  const [wishMade, setWishMade] = useState(false);
   const [flipped, setFlipped] = useState<number[]>([]);
 
   const celebrate = () => setBoom((b) => b + 1);
@@ -219,7 +249,7 @@ function Index() {
       {/* Opening */}
       <section className="relative z-10 grid min-h-screen items-center gap-12 px-6 py-20 md:grid-cols-2 md:px-16">
         <div className="fade-up">
-          <p className="text-xs tracking-[0.5em] text-muted-foreground uppercase">12 · 12 · a very special day</p>
+          <p className="text-xs tracking-[0.5em] text-muted-foreground uppercase">13 · DECEMBER · a very special day</p>
           <h1 className="mt-6 font-display text-6xl leading-[0.95] md:text-8xl">
             Happy <em className="text-primary">Birthday,</em>
           </h1>
@@ -227,9 +257,13 @@ function Index() {
           <p className="mt-8 max-w-md text-lg leading-relaxed text-muted-foreground">
             The world got a little softer, a little brighter, and infinitely more beautiful the day you arrived. Scroll slowly — every part of this was made for you.
           </p>
-          <a href="#letter" className="mt-10 inline-block rounded-full bg-primary px-8 py-4 text-sm tracking-widest text-primary-foreground uppercase shadow-glow transition hover:-translate-y-1">
-            read your letter ✉
+          <a href="#balloons" className="mt-10 inline-block rounded-full bg-primary px-8 py-4 text-sm tracking-widest text-primary-foreground uppercase shadow-glow transition hover:-translate-y-1">
+            your first surprise ↓
           </a>
+          <div className="mt-8 flex max-w-md items-center gap-4 rounded-3xl border border-primary/20 bg-card/60 p-3">
+            <img src={teddy.url} width={1024} height={1024} alt="A birthday teddy with cake" className="size-24 shrink-0 rounded-2xl" />
+            <p className="font-display text-xl italic text-wine">Your tiny party planner is ready. He brought cake. And absolutely no chill. 🧸</p>
+          </div>
         </div>
         <div className="relative mx-auto w-72 md:w-96">
           <div className="arch-frame float overflow-hidden">
@@ -249,6 +283,8 @@ function Index() {
           ))}
         </div>
       </div>
+
+      <BirthdayBalloons onComplete={() => { setBalloonsDone(true); celebrate(); }} />
 
       {/* Gallery */}
       <section className="relative z-10 px-6 py-28 md:px-16">
@@ -342,11 +378,14 @@ function Index() {
         )}
       </section>
 
+      <BirthdayBouquet unlocked={balloonsDone} accepted={bouquetAccepted} onAccept={() => { setBouquetAccepted(true); celebrate(); }} />
+
       {/* Cake */}
+      {bouquetAccepted ? (
       <section className="relative z-10 flex flex-col items-center px-6 pt-10 pb-32 text-center">
         <p className="text-xs tracking-[0.5em] text-muted-foreground uppercase">final chapter</p>
         <h2 className="mt-3 font-display text-5xl md:text-6xl">close your eyes &amp; <em className="text-primary">make a wish</em></h2>
-        <button onClick={() => { if (lit) { setLit(false); celebrate(); } else setLit(true); }}
+        <button onClick={() => { if (lit) { setLit(false); setWishMade(true); celebrate(); } else setLit(true); }}
           className="cake relative mt-20" aria-label={lit ? "Blow out the candle" : "Light the candle again"}>
           <div className="candle">{lit && <span className="flame" />}</div>
           <div className="cake-top" /><div className="cake-body" /><div className="cake-plate" />
@@ -355,6 +394,10 @@ function Index() {
           {lit ? "tap the candle to blow it out" : "your wish is on its way ✨"}
         </p>
       </section>
+
+      ) : <p className="relative z-10 px-6 pb-16 text-center text-muted-foreground">🔒 Your cake is keeping a secret… accept your bouquet first.</p>}
+      {wishMade && <BirthdayEnding />}
+      <BirthdayShare />
 
       <footer className="relative z-10 border-t border-primary/20 py-10 text-center text-sm text-muted-foreground">
         made with every bit of my heart, for you ♡

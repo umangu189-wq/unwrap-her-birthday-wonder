@@ -219,3 +219,25 @@ body { font-family: var(--font-body); }
 .shake { animation: shake .5s ease; }
 .wobble { transition: transform .3s; }
 .wobble:hover { transform: rotate(-2deg) scale(1.04); }
+
+/* Birthday discoveries */
+.balloon-slot { min-height: 235px; display: grid; place-items: start center; }
+.birthday-balloon { position: relative; width: 130px; height: 165px; border-radius: 50% 50% 46% 46%; background: radial-gradient(circle at 30% 25%, var(--primary-foreground), var(--blush) 35%, var(--primary)); color: var(--wine); box-shadow: inset -10px -10px 22px color-mix(in oklab, var(--wine) 12%, transparent), 0 14px 24px color-mix(in oklab, var(--primary) 15%, transparent); transition: transform .25s; }
+.birthday-balloon:hover { transform: translateY(-8px) rotate(4deg); }
+.birthday-balloon:active { transform: scale(.9); }
+.birthday-balloon::after { content: ''; position: absolute; height: 62px; width: 1px; background: var(--primary); top: 100%; left: 50%; }
+.birthday-balloon::before { content: ''; position: absolute; bottom: -7px; left: calc(50% - 6px); border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 9px solid var(--primary); }
+.birthday-balloon > span:first-child { font-family: var(--font-display); font-size: 3.5rem; }
+.balloon-number { display: block; font-size: .7rem; letter-spacing: .2em; }
+.balloon-tone-1 { background: radial-gradient(circle at 30% 25%, var(--primary-foreground), var(--gold)); }
+.balloon-tone-2 { background: radial-gradient(circle at 30% 25%, var(--blush), var(--primary)); color: var(--primary-foreground); }
+.secret-note { min-height: 190px; width: 100%; display: flex; flex-direction: column; justify-content: center; padding: 22px 14px; border: 1px solid color-mix(in oklab, var(--primary) 25%, transparent); border-radius: 24px; background: var(--card); }
+.flower-bouquet { height: 295px; position: relative; margin: auto; width: 290px; }
+.flower-bouquet > span { position: absolute; font-size: 6rem; left: calc(50% - 45px); bottom: 45px; transform-origin: 50% 100%; transform: rotate(calc((var(--flower-index) - 4) * 12deg)) translateY(-35px); transition: transform .8s; }
+.bouquet-open > span { transform: rotate(calc((var(--flower-index) - 4) * 15deg)) translateY(-60px); }
+.bouquet-ribbon { position: absolute; bottom: 20px; left: calc(50% - 40px); font-size: 5rem; }
+button, summary, a, select { -webkit-tap-highlight-color: transparent; }
+button:not(:disabled), summary { cursor: pointer; }
+button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--wine); outline-offset: 5px; }
+@media (max-width: 400px) { .birthday-balloon { width: 110px; height: 145px; } .secret-note { font-size: .9rem; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
